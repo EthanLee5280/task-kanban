@@ -1,0 +1,76 @@
+<div class="min-h-screen bg-gradient-to-br from-slate-50 to-blue-50">
+  <header class="bg-white shadow-sm sticky top-0 z-40">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 bg-gradient-to-r from-blue-500 to-purple-600 rounded-lg flex items-center justify-center">
+            <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/>
+            </svg>
+          </div>
+          <div>
+            <h1 class="text-xl font-bold text-gray-800">个人任务看板</h1>
+            <p class="text-xs text-gray-500">Task Kanban</p>
+          </div>
+        </div>
+        
+        <div class="flex flex-col sm:flex-row gap-3">
+          <div class="relative">
+            <input 
+              type="text" 
+              [formControl]="searchControl"
+              placeholder="搜索任务..."
+              class="w-full sm:w-64 pl-10 pr-4 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none text-sm">
+            <svg class="w-5 h-5 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+            </svg>
+          </div>
+          
+          <button 
+            (click)="openModal()"
+            class="flex items-center justify-center gap-2 px-4 py-2 bg-gradient-to-r from-blue-500 to-purple-600 text-white rounded-lg hover:from-blue-600 hover:to-purple-700 transition-all shadow-md hover:shadow-lg">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
+            </svg>
+            <span class="hidden sm:inline">新建任务</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+      <app-kanban-column
+        [config]="columnConfigs[0]"
+        [tasks]="(todoTasks$ | async) || []"
+        (edit)="openModal($event)"
+        (delete)="taskService.deleteTask($event)"
+        (move)="taskService.moveTask($event.id, $event.status)">
+      </app-kanban-column>
+      
+      <app-kanban-column
+        [config]="columnConfigs[1]"
+        [tasks]="(inProgressTasks$ | async) || []"
+        (edit)="openModal($event)"
+        (delete)="taskService.deleteTask($event)"
+        (move)="taskService.moveTask($event.id, $event.status)">
+      </app-kanban-column>
+      
+      <app-kanban-column
+        [config]="columnConfigs[2]"
+        [tasks]="(doneTasks$ | async) || []"
+        (edit)="openModal($event)"
+        (delete)="taskService.deleteTask($event)"
+        (move)="taskService.moveTask($event.id, $event.status)">
+      </app-kanban-column>
+    </div>
+  </main>
+
+  <app-task-modal
+    [visible]="modalVisible"
+    [task]="editingTask"
+    (close)="closeModal()"
+    (save)="onSaveTask($event)">
+  </app-task-modal>
+</div>
